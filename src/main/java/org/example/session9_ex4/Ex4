@@ -1,0 +1,22 @@
+Báo cáo Phân tích: Đa giải pháp hứng dữ liệu
+Để mang lượng dữ liệu lớn đi xuyên suốt 3 trang web khác nhau mà không bị mất mát, e xin đề xuất 2 phương án:
+
+Giải pháp 1: Chuyền tay qua Client bằng <input type="hidden">
+Cơ chế: Ở Bước 1, khách hàng nhập Tên và Tuổi. Khi sang Bước 2 (nhập Tên Shop), e sẽ âm thầm
+tạo các thẻ <input type="hidden"> chứa Tên và Tuổi của Bước 1 nhúng vào giao diện HTML của Bước 2.
+Đến Bước 3, form sẽ gom toàn bộ thẻ hiện và ẩn này submit một cục lên Server.
+
+Bản chất: Dữ liệu chạy vòng vèo liên tục giữa Client và Server qua mỗi lần bấm "Tiếp".
+
+Giải pháp 2: Giữ chân tại Server bằng @SessionAttributes
+Cơ chế: E tạo một Object Seller chung. E dùng annotation @SessionAttributes("seller") dán lên đầu
+Controller. Lúc này, Spring sẽ tự động đẩy Object này vào bộ nhớ Session của Server. Ở các Bước 1, 2, 3,
+Controller chỉ việc lôi Object này từ Session ra, đắp thêm dữ liệu người dùng vừa nhập vào, rồi lại cất đi.
+
+Bản chất: Dữ liệu nằm im một chỗ trên Server (Session), Client chỉ gửi lên phần dữ liệu mới của từng bước.
+
+
+Tiêu chí,"Giải pháp 1 (<input type=""hidden"">)",Giải pháp 2 (@SessionAttributes)
+Bảo mật dữ liệu,Kém. Dữ liệu nằm rành rành trên trình duyệt. Hacker có thể bấm F12 đổi hidden thành text rồi tự ý sửa đổi dữ liệu các bước trước.,"Tốt. Dữ liệu nằm hoàn toàn trên RAM Server, Client không thể nhìn thấy hay can thiệp (trừ việc nhập ở form)."
+Độ phức tạp code,"Rườm rà. Màn hình B3 phải cõng theo <input hidden> của cả B1 và B2. Nếu form có 50 trường thì HTML sẽ dài lê thê, rất dễ bug.",Gọn gàng. Spring MVC quản lý tự động. Form HTML ở bước nào chỉ cần code đúng các thẻ input của bước đó.
+Bẫy tràn RAM (Risk),"Không có. Server không phải nhớ gì cả, dữ liệu do Client tự cầm. Khách hàng thoát giữa chừng cũng không sao.","Rất cao. Nếu 10.000 khách gõ xong B1 rồi thoát trình duyệt, Server vẫn ôm 10.000 cục data rác trong RAM chờ đến khi Timeout."
